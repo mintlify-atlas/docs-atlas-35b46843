@@ -1,0 +1,125 @@
+---
+title: Students
+description: How students (alumnos) register, log in, and use System Student — from enrolling in classes to submitting activities and chatting with the Montero AI tutor.
+---
+
+The student role (`alumno`) is the primary learner role in System Student. Students enroll in classes created by teachers, complete activities, and interact with the Montero AI tutor.
+
+## Registration and login
+
+Students self-register through the public-facing app.
+
+<Steps>
+  <Step title="Navigate to the registration page">
+    Go to `/auth/alumno/registro`. The registration form (`RegisterUser` component) collects the student's full name, email address, password, and date of birth.
+  </Step>
+  <Step title="Confirm your email">
+    After registration, a confirmation email is sent. The student must click the link, which is handled by the `/confirmar` route, before they can log in.
+  </Step>
+  <Step title="Log in">
+    Students log in at `/auth/alumno`. On successful authentication a signed JWT is stored in the `u_token` cookie and the student is redirected to `/app/alumno`.
+  </Step>
+</Steps>
+
+<Note>
+  If a student is already authenticated and navigates to any `/auth/*` route, `hooks.server.ts` automatically redirects them to `/app/alumno`.
+</Note>
+
+## Student dashboard (`/app/alumno`)
+
+The dashboard is the first screen students see after logging in. It loads a personal summary asynchronously and displays:
+
+<CardGroup cols={2}>
+  <Card title="Completed activities" icon="clipboard-check">
+    Total count of activities the student has submitted across all their enrolled classes.
+  </Card>
+  <Card title="Pending activities" icon="calendar-days">
+    Count of activities that are due but not yet submitted, with links to jump directly to each one.
+  </Card>
+  <Card title="Current level" icon="chart-pie">
+    The student's gamification level, calculated from accumulated points using `getLevelFromPoints()`. Students earn 100 points per submitted activity.
+  </Card>
+  <Card title="Weekly activity calendar" icon="calendar">
+    A 7-day view showing which days the student was active on the platform (highlighted in the platform's primary color).
+  </Card>
+</CardGroup>
+
+The dashboard also displays a **pending activities list** with task titles, class names, due dates, and a direct link to each task.
+
+## Montero AI tutor (`/app/alumno/montero`)
+
+Montero is an AI-powered tutor available to all students. It supports three conversation modes:
+
+| Mode | Description |
+|---|---|
+| Aprendizaje (Learning) | Explanatory responses focused on understanding new topics. Optionally includes a YouTube video recommendation. |
+| Repaso (Review) | Concise summary-style responses for revising previously covered material. |
+| General | Open-ended conversation with no specific pedagogical framing. |
+
+**Usage limits** are enforced server-side:
+- A daily message cap applies per student (`max_daily_messages`, default 40).
+- Each individual chat thread has a maximum of 20 student questions.
+- When either limit is reached, the input is disabled with an overlay message.
+
+Students can:
+- Create new chat threads with the `+` button.
+- Search across all their past conversations.
+- Delete individual chat threads.
+- Toggle YouTube video suggestions on or off (learning mode only).
+
+Conversations are streamed token-by-token and stored in the `chat_history` table.
+
+## Classes (`/app/alumno/clases`)
+
+The classes page shows all classes the student is currently enrolled in.
+
+Each class card displays:
+- Class name and teacher name
+- Next activity due date (or "no pending activities")
+- A star button to mark the class as a favourite
+- A link to view the class detail page
+- A delete button to leave the class
+
+### Enrolling in a class
+
+Students join a class using an enrollment code or QR code provided by their teacher. The `ClassesExplorer` component handles the enrollment flow from the classes list page.
+
+### Class detail page (`/app/alumno/clases/[id_class]`)
+
+Inside a class, students can:
+
+- Switch between **Pendientes** (pending) and **Finalizadas** (finished) activity tabs.
+- Open any activity in a side drawer to view questions and submit answers.
+- Send and receive direct messages with the teacher via a floating chat button.
+
+**Activity types supported:**
+
+| Type | Description |
+|---|---|
+| `simple` | Multiple-choice questions. Students select one option per question. |
+| `development` | Open-ended questions. Students type a free-text answer. |
+
+Once an activity's deadline has passed (`finish_at`), the submission form is disabled. Students can still view their responses and the teacher's feedback comment.
+
+**Grading:** Each submitted activity earns the student 100 points. The teacher may assign a numeric score (`qualification`) and leave a comment.
+
+## In-class messaging
+
+Within a class detail page, a floating button opens a side drawer where students can exchange messages directly with the teacher of that class. Read receipts are tracked — the teacher can see when a student has read their messages, and vice versa.
+
+## Profile and account (`/app/alumno/cuenta`)
+
+Students can manage their account details from the **Cuenta** section. This includes updating personal information such as their name, profile photo, phone number, and date of birth.
+
+## Key routes
+
+| Route | Purpose |
+|---|---|
+| `/auth/alumno` | Login |
+| `/auth/alumno/registro` | Registration |
+| `/auth/alumno/recuperar` | Password recovery |
+| `/app/alumno` | Dashboard |
+| `/app/alumno/montero` | Montero AI tutor |
+| `/app/alumno/clases` | Class list |
+| `/app/alumno/clases/[id_class]` | Class detail with activities and messaging |
+| `/app/alumno/cuenta` | Account management |

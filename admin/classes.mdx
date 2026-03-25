@@ -1,0 +1,86 @@
+---
+title: Classes
+description: View and analyze all platform classes from the admin panel.
+---
+
+The **Classes** section (`/panel/clases`) shows all classes on the platform, fetched from the `classes_with_teacher` view and sorted alphabetically by name. Administrators can filter classes and view detailed statistics for each one.
+
+## Classes table
+
+### Available columns
+
+| Column | Description |
+|--------|-------------|
+| Class | Class avatar, name, and description (truncated to 2 lines) |
+| Min age | Minimum enrollment age (`min_age`) |
+| Max age | Maximum enrollment age (`max_age`) |
+| Teacher | Name and last name of the assigned teacher |
+| Students | Total students enrolled in the class |
+| Created | Class creation date |
+| Action | Button to view detailed statistics |
+
+## Filters
+
+<CardGroup cols={2}>
+  <Card title="Text search" icon="search">
+    Filters by class name, description, creation date, or teacher name. Search is case-insensitive and reactive.
+  </Card>
+  <Card title="Filter by teacher" icon="chalkboard">
+    Dropdown listing all teachers who have at least one class. Select `All` to remove the filter.
+  </Card>
+  <Card title="Age range" icon="sliders">
+    Dual-handle slider (min 8, max 40). Filters classes whose `min_age` and `max_age` fall within the selected range.
+  </Card>
+</CardGroup>
+
+## Class statistics
+
+Clicking the chart icon on a class row calls `POST /api/admin/get-class-statistics` and opens a modal with detailed metrics.
+
+### Endpoint
+
+```http
+POST /api/admin/get-class-statistics
+Content-Type: multipart/form-data
+
+class_id=<class_uuid>
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "data": { ... }
+}
+```
+
+Data comes from the `class_dashboard_metrics` view filtered by `class_id`.
+
+### Modal metrics
+
+<CardGroup cols={2}>
+  <Card title="Enrolled users (last 6 months)" icon="chart-line">
+    Line chart showing monthly new enrollment counts over the last 6 months (`enrolled_last_6_months`).
+  </Card>
+  <Card title="Containment situations (last 6 months)" icon="chart-bar">
+    Bar chart showing monthly containment situation counts in the class (`situations_last_6_months`).
+  </Card>
+  <Card title="Class average" icon="percent">
+    Average performance percentage for the class (`class_avg_pct`), displayed prominently in the center.
+  </Card>
+  <Card title="Students by age" icon="pie-chart">
+    Donut chart showing the age distribution of enrolled students (`ages`).
+  </Card>
+  <Card title="Students by sex" icon="users">
+    Donut chart showing the proportion of female (`sex_female`) and male (`sex_male`) students.
+  </Card>
+</CardGroup>
+
+<Note>
+  The modal shows a loading spinner while data is being fetched. If the request fails, the modal closes automatically.
+</Note>
+
+## Required permissions
+
+To access the Classes section, the administrator must have the `classes` area enabled in their role. This is configured at `/panel/configuracion/roles`.

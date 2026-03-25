@@ -1,0 +1,170 @@
+---
+title: Classes
+description: How to find, enroll in, and manage your classes in the student app.
+---
+
+The classes section at `/app/alumno/clases` is where you manage all the classes you are enrolled in. From here you can browse active classes, explore new ones, and unenroll from classes you no longer need.
+
+## Classes list
+
+The list shows all classes where your enrollment has been **approved** by the teacher (`approved: true`, `deleted: false`). Each class card displays:
+
+- Class name and photo
+- Teacher name
+- Next delivery date (if a pending activity exists)
+- A star button to mark the class as a favourite
+- A link to open the class detail page
+- A trash icon to unenroll
+
+Classes are sorted alphabetically by class name. The total count of enrolled classes appears in a badge at the top: "Clases inscritas · N".
+
+<Info>
+  The classes list only shows classes where the teacher has already approved your enrollment request. Classes with a pending approval do not appear here.
+</Info>
+
+## Exploring and enrolling in new classes
+
+Click **"Explorar nuevas clases"** to open the class explorer modal. The modal fetches classes from `GET /api/student/find-classes`, which returns classes that:
+
+- Match your age range (`min_age` ≤ your age ≤ `max_age`)
+- You are not already enrolled in
+
+Classes are ranked by number of stars (most starred first), then alphabetically.
+
+<Steps>
+  <Step title="Open the explorer">
+    On the classes list page, click the **"Explorar nuevas clases"** button in the top-right area.
+  </Step>
+  <Step title="Browse or search">
+    The modal shows available classes in a grid. Use the search bar to filter by class name, description, or teacher name.
+  </Step>
+  <Step title="Send an enrollment request">
+    Click **"Inscribirse"** on a class card. The button changes to **"Enviado"** and confetti fires to confirm the request was sent.
+  </Step>
+  <Step title="Wait for teacher approval">
+    The teacher receives a notification and must approve your request before the class appears in your list. Your tutor is also notified of the enrollment request.
+  </Step>
+</Steps>
+
+<Warning>
+  Enrollment is not immediate. The class will not appear in your list until the teacher approves your request.
+</Warning>
+
+## Class detail page
+
+Clicking **"Ver clase"** or **"Actividad pendiente"** on a class card opens the class detail at `/app/alumno/clases/{id_class}`.
+
+The detail page shows:
+
+<CardGroup cols={2}>
+  <Card title="Class info" icon="book-open">
+    Class name, teacher name, and class photo in the page header.
+  </Card>
+  <Card title="Activities" icon="clipboard-list">
+    Two tabs — Pending and Finished — showing all assigned activities for your account.
+  </Card>
+  <Card title="Teacher chat" icon="message-circle">
+    A floating button opens a real-time chat drawer with your teacher for this class.
+  </Card>
+  <Card title="Back navigation" icon="arrow-left">
+    A "Volver a clases" link in the top-right returns you to the classes list.
+  </Card>
+</CardGroup>
+
+### Activity tabs
+
+- **Pendientes** — tasks with a future due date that you have not yet submitted.
+- **Finalizadas** — tasks you have submitted, or tasks whose due date has passed.
+
+Pending tasks are sorted by start date (earliest first). Finished tasks are sorted by start date descending (most recent first).
+
+## Starring a class
+
+The star button on each class card in the list toggles your star rating for that class. Starring is persisted via `POST /api/student/send-star` with the class ID, teacher ID, and the new star state (`true` or `false`). Stars affect the ranking order when other students browse available classes.
+
+## Unenrolling from a class
+
+Click the trash icon on a class card in the list. A confirmation dialog appears before the request is sent.
+
+<Steps>
+  <Step title="Click the trash icon">
+    Find the class in your list and click the red trash icon on the right side of the card.
+  </Step>
+  <Step title="Confirm the dialog">
+    A confirmation dialog warns that this action cannot be reversed. Click **"Sí, eliminar"** to proceed.
+  </Step>
+  <Step title="Class removed">
+    The class disappears from your list immediately. The API marks your enrollment as `deleted: true` in the database.
+  </Step>
+</Steps>
+
+<Warning>
+  Unenrolling cannot be undone from the student app. You would need to send a new enrollment request and wait for teacher approval to re-join the class.
+</Warning>
+
+## API reference
+
+### Find available classes
+
+```http
+GET /api/student/find-classes
+```
+
+Returns classes available for enrollment filtered by the student's age. No request body required.
+
+**Response**
+
+```json
+{
+  "success": true,
+  "available_classes": [
+    {
+      "id": "uuid",
+      "class_name": "Matemáticas 3A",
+      "description": "Algebra y geometría",
+      "teacher_name": "Carlos",
+      "teacher_last_name": "Pérez",
+      "photo": "url_or_null",
+      "stars": ["student_uuid_1"]
+    }
+  ]
+}
+```
+
+### Enroll in a class
+
+```http
+POST /api/student/enroll-class
+Content-Type: multipart/form-data
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `class_id` | string (UUID) | ID of the class to enroll in |
+
+**Response**
+
+```json
+{
+  "success": true,
+  "message": "Te has inscrito. Esperando aprobación del maestro."
+}
+```
+
+### Unenroll from a class
+
+```http
+POST /api/student/delete-class
+Content-Type: multipart/form-data
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `id_student` | string | Authenticated student's ID |
+| `id_class` | string (UUID) | ID of the class to leave |
+
+**Response**
+
+```json
+{ "success": true, "updated": 1 }
+```

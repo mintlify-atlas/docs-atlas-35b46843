@@ -1,0 +1,85 @@
+---
+title: Admin dashboard
+description: Platform-wide statistics and metrics in the System Student admin panel.
+---
+
+The admin dashboard at `/panel` is the home screen of the admin panel. It surfaces key platform metrics in real time, giving administrators an immediate view of system health.
+
+All data comes from the `v_admin_overview` database view.
+
+## Metric cards
+
+Five stat cards appear at the top of the dashboard. While data loads, animated skeleton placeholders are shown; once available, the real counts render.
+
+<CardGroup cols={3}>
+  <Card title="Students" icon="graduation-cap">
+    Total students registered on the platform (`students_count`).
+  </Card>
+  <Card title="Teachers" icon="chalkboard">
+    Total active teachers in the system (`teachers_count`).
+  </Card>
+  <Card title="Tutors" icon="users">
+    Total tutors linked to students (`tutors_count`).
+  </Card>
+  <Card title="Classes" icon="book-open">
+    Total classes created on the platform (`classes_count`).
+  </Card>
+  <Card title="Chats" icon="message-circle">
+    Total AI conversations across the entire platform (`chats_count_total`). Visible on medium and large screens only.
+  </Card>
+</CardGroup>
+
+## Charts
+
+Two charts built with [Chart.js](https://www.chartjs.org/) appear below the metric cards:
+
+### Minutes connected (last 30 days)
+
+A line chart showing total session minutes across all users over the last 30 days. Data comes from the `minutes_connected_last_30d` field of the admin overview view.
+
+- **X axis:** dates in `MMM DD` format (e.g. `Jan 05`), up to 10 visible labels.
+- **Y axis:** minutes (starts at 0).
+- **Total:** the sum of all values in the period is shown in the top-right of the card.
+
+### Containment situations (last 30 days)
+
+A bar chart showing the number of containment situations recorded each day over the last 30 days. Data comes from `containment_last_30d`.
+
+- **X axis:** dates in the period.
+- **Y axis:** situation count (integers, no decimals).
+
+<Info>
+  Charts are destroyed and recreated automatically when the component unmounts or data changes, preventing memory leaks in the browser.
+</Info>
+
+## Interpreting the data
+
+| Metric | What it indicates |
+|--------|-------------------|
+| High spike in connected minutes | Higher educational activity on that day |
+| Sudden drop in minutes | Possible access issue or school holiday |
+| Increase in containment situations | Days with more emotional/behavioral alerts detected |
+| High chats vs. low students | High AI interaction per active student |
+
+<Tip>
+  Compare both charts: a simultaneous increase in connected minutes and containment situations may indicate periods of academic stress in the institution.
+</Tip>
+
+## Navigating the panel
+
+Use the sidebar to access all sections of the admin panel:
+
+<CardGroup cols={2}>
+  <Card title="Users" icon="users" href="/admin/users">
+    Manage students, teachers, and tutors registered on the platform.
+  </Card>
+  <Card title="Classes" icon="book" href="/admin/classes">
+    View all classes and consult detailed per-class statistics.
+  </Card>
+  <Card title="System" icon="settings" href="/admin/configuration">
+    Access containment situations, questionnaires, promotions, and system logs.
+  </Card>
+  <Card title="Configuration" icon="sliders" href="/admin/configuration">
+    Configure general settings, admin roles, backup, and account restoration.
+  </Card>
+</CardGroup>

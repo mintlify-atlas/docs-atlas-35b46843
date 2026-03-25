@@ -1,0 +1,107 @@
+{
+  "projectType": "saas",
+  "projectName": "System Student",
+  "projectDescription": "A full-stack educational SaaS platform for Mexican schools featuring role-based dashboards for students, teachers, and tutors, class and activity management, real-time messaging, and Montero — an AI-powered tutor built on Groq/OpenAI.",
+  "theme": "almond",
+  "primaryColor": "#6366f1",
+  "lightColor": "#e0e7ff",
+  "darkColor": "#312e81",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "architecture"]
+          },
+          {
+            "group": "User Roles",
+            "pages": ["roles/students", "roles/teachers", "roles/tutors"]
+          }
+        ]
+      },
+      {
+        "tab": "Student App",
+        "groups": [
+          {
+            "group": "Core Features",
+            "pages": ["student/dashboard", "student/classes", "student/activities"]
+          },
+          {
+            "group": "Montero AI",
+            "pages": ["student/montero", "student/montero-chat-modes"]
+          },
+          {
+            "group": "Account",
+            "pages": ["student/profile", "student/messaging"]
+          }
+        ]
+      },
+      {
+        "tab": "Teacher & Tutor",
+        "groups": [
+          {
+            "group": "Teacher Features",
+            "pages": ["teacher/dashboard", "teacher/classes", "teacher/activities", "teacher/grading"]
+          },
+          {
+            "group": "Tutor Features",
+            "pages": ["tutor/overview", "tutor/monitoring"]
+          }
+        ]
+      },
+      {
+        "tab": "Admin Panel",
+        "groups": [
+          {
+            "group": "Dashboard & Users",
+            "pages": ["admin/dashboard", "admin/users"]
+          },
+          {
+            "group": "System Management",
+            "pages": ["admin/classes", "admin/promotions", "admin/roles", "admin/configuration"]
+          },
+          {
+            "group": "Maintenance",
+            "pages": ["admin/backup-restore", "admin/logs"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Montero AI tutor with three chat modes: learning (Socratic), review, and general",
+    "Role-based access for students, teachers, tutors, and admins",
+    "Class management with enrollment, invitations, and student approval workflows",
+    "Activity and task system with teacher grading and student submissions",
+    "Real-time teacher-student messaging within classes",
+    "Admin panel with analytics dashboard, user management, and system configuration",
+    "Backup/restore and audit logging for system administrators",
+    "Email notifications via Nodemailer/Resend",
+    "QR code generation for class enrollment",
+    "PDF export for reports using jsPDF/html2pdf"
+  ],
+  "publicApiSurface": [
+    "POST /api/student/chatting — stream AI tutor response",
+    "POST /api/student/chat — create/fetch chat sessions",
+    "POST /api/student/delete-chat — remove a chat",
+    "POST /api/student/enroll-class — enroll in a class by code",
+    "POST /api/student/find-classes — search available classes",
+    "POST /api/student/send-class-message — send message to teacher",
+    "POST /api/student/submit-task-response — submit activity answer",
+    "POST /api/student/send-star — rate a class",
+    "POST /api/teacher/create-update-classes — create or update a class",
+    "POST /api/teacher/create-update-activities — create or update activities",
+    "POST /api/teacher/invite-student — invite student by email",
+    "POST /api/teacher/approve-reject-student — approve or reject enrollment",
+    "POST /api/teacher/grade-task — grade a student submission",
+    "POST /api/teacher/tool-generate — AI-assisted content generation",
+    "POST /api/admin/create-update-promotions — manage promotions",
+    "POST /api/admin/create-update-role — manage user roles",
+    "POST /api/admin/generate-backup — create database backup",
+    "POST /api/admin/restore-account — restore a deleted account",
+    "POST /api/admin/update-config — update system configuration",
+    "POST /api/admin/get-class-statistics — fetch class analytics"
+  ]
+}

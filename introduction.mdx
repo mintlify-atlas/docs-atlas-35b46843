@@ -1,0 +1,87 @@
+---
+title: "System Student"
+description: "A full-stack educational platform for Mexican schools with AI-powered tutoring, class management, and role-based dashboards."
+---
+
+## Welcome to System Student
+
+System Student is a bilingual educational SaaS platform designed for Mexican schools. It brings together students, teachers, tutors, and administrators in one unified system — powered by an AI tutor called **Montero**.
+
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Set up both apps and get your first class running in minutes
+  </Card>
+  <Card title="Architecture" icon="sitemap" href="/architecture">
+    Understand how monty-app and monty-panel work together
+  </Card>
+  <Card title="Student App" icon="graduation-cap" href="/student/dashboard">
+    Explore the student-facing experience with Montero AI
+  </Card>
+  <Card title="Admin Panel" icon="shield" href="/admin/dashboard">
+    Manage users, classes, and system configuration
+  </Card>
+</CardGroup>
+
+## What's included
+
+System Student is two SvelteKit applications sharing a Supabase backend:
+
+<CardGroup cols={2}>
+  <Card title="monty-app" icon="display" href="/student/dashboard">
+    The student, teacher, and tutor-facing web application. Students use it to attend classes, chat with the Montero AI tutor, submit activities, and communicate with teachers.
+  </Card>
+  <Card title="monty-panel" icon="gauge" href="/admin/dashboard">
+    The administrator control panel. Admins manage users, configure the system, view analytics, create promotions, and maintain backups.
+  </Card>
+</CardGroup>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Montero AI Tutor" icon="brain">
+    An AI tutor built on Groq/OpenAI with three chat modes — learning (Socratic method), review, and general. Daily usage limits and per-chat question limits keep usage fair.
+  </Card>
+  <Card title="Role-Based Access" icon="users">
+    Four distinct roles — student, teacher, tutor, and admin — each with their own dashboard, permissions, and workflows.
+  </Card>
+  <Card title="Class Management" icon="chalkboard">
+    Teachers create classes, invite students by email or QR code, manage enrollment requests, post activities, and communicate via in-class messaging.
+  </Card>
+  <Card title="Activity & Grading" icon="pen-to-square">
+    Teachers post activities with due dates and type settings. Students submit responses. Teachers grade them and students see their results instantly.
+  </Card>
+  <Card title="Real-Time Messaging" icon="message">
+    Students and teachers exchange messages within each class. Read receipts and timestamps keep communication clear.
+  </Card>
+  <Card title="Analytics Dashboard" icon="chart-line">
+    Admins see platform-wide stats: total students, teachers, tutors, classes, and AI chat sessions. Charts show session minutes and containment events over 30 days.
+  </Card>
+  <Card title="Backup & Restore" icon="database">
+    One-click database backup generation and account restoration for administrators, keeping data safe and recoverable.
+  </Card>
+  <Card title="Email Notifications" icon="envelope">
+    Automated email notifications via Nodemailer and Resend keep users informed about invitations, approvals, and important events.
+  </Card>
+</CardGroup>
+
+## User roles at a glance
+
+| Role | Application | Primary responsibilities |
+|------|-------------|--------------------------|
+| **Student** | monty-app | Attend classes, chat with Montero, submit activities |
+| **Teacher** | monty-app | Create classes, manage students, post and grade activities |
+| **Tutor** | monty-app | Monitor assigned students' progress |
+| **Admin** | monty-panel | Manage all users, system configuration, backups, analytics |
+
+## Technology stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | SvelteKit 2, Svelte 5, Tailwind CSS 4, DaisyUI 5 |
+| Backend | SvelteKit server routes (Node.js) |
+| Database | Supabase (PostgreSQL) |
+| AI | Groq SDK, OpenAI SDK |
+| Email | Nodemailer, Resend |
+| PDF export | jsPDF, html2pdf.js |
+| Charts | Chart.js |
+| Auth | JWT, bcrypt |

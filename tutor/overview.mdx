@@ -1,0 +1,86 @@
+---
+title: Tutor overview
+description: The tutor role in System Student — what tutors can see, how students are linked to them, and how to navigate the tutor dashboard.
+---
+
+A tutor in System Student is a parent or guardian who has their own account and is linked to one or more student accounts (referred to as *hijos*, or children). The tutor role is read-oriented: tutors monitor progress but do not create classes or grade work.
+
+## How the tutor role works
+
+Tutors and students are separate accounts in the `users` table. A student is associated with a tutor via the `tutor` foreign key on the student's row. When a tutor creates a student account, that `tutor` field is set to the tutor's own user ID.
+
+The tutor has no access to teacher-only features such as class creation or grading. Their dashboard surfaces only data about the students they manage.
+
+## The tutor dashboard
+
+After logging in, tutors land at `/app/tutor`. The dashboard has two areas:
+
+### Header banner
+
+The banner displays the tutor's name and two quick-action buttons:
+
+| Button | Destination |
+|---|---|
+| Ver hijos | `/app/tutor/hijos` — list of all registered students |
+| Añadir nuevo hijo | `/app/tutor/hijos?kid=new` — opens the new-student form |
+
+### Recent activity section
+
+Data for this section comes from the `tutor_dashboard` Supabase view, filtered by the tutor's ID. While it loads, a placeholder is shown. Once resolved, the layout depends on whether the tutor has students registered:
+
+**With students registered:**
+
+A row of avatar buttons appears, one per student. Clicking a student's avatar selects them and updates the two panels below:
+
+<CardGroup cols={2}>
+  <Card title="Study hours chart" icon="chart-line">
+    A line chart showing the student's session minutes per day over the last 30 days. Data comes from `sessions_last_30d` on the student record returned by the dashboard view.
+  </Card>
+  <Card title="Student detail card" icon="user">
+    Shows the student's name, calculated age, and a bar chart of completed activities per class. Each bar compares `delivered_count` against `assigned_count` for each enrolled class.
+  </Card>
+</CardGroup>
+
+**Without students registered:**
+
+A blurred demo chart is shown behind an **Añadir nuevo hijo** button, prompting the tutor to create their first student account.
+
+## What tutors can see
+
+The `tutor_dashboard` view surfaces the following per-student data:
+
+| Data point | Source |
+|---|---|
+| Name and photo | `users` table |
+| Age | Calculated from `dob` using `getAgeFromDob` |
+| Study session minutes (last 30 days) | `sessions_last_30d` array from dashboard view |
+| Enrolled classes | `classes` array with `class_name`, `assigned_count`, `delivered_count` |
+
+Tutors cannot see:
+- The content of class activities or exams
+- Student submissions or grades in detail
+- Montero AI conversation transcripts
+
+## Containment situations
+
+If a student triggers a containment situation (a concern flagged by the Montero AI system), the situation appears on the student's row in the `/app/tutor/hijos` page with a warning icon. Clicking the icon opens a side panel showing:
+
+- The situation level (`leve` / `grave`)
+- A summary
+- The date and time
+- The last message from the triggering conversation
+
+<Warning>
+  Containment situations indicate the Montero AI detected emotionally sensitive content in a student's session. Review these promptly and follow your school's support protocol.
+</Warning>
+
+## Navigating the tutor area
+
+<CardGroup cols={2}>
+  <Card title="Dashboard" icon="layout-dashboard" href="/tutor/overview">
+    Aggregated view of all your students' recent activity.
+  </Card>
+  <Card title="Student monitoring" icon="eye" href="/tutor/monitoring">
+    Detailed per-student progress: classes, activity completion, and session data.
+  </Card>
+</CardGroup>

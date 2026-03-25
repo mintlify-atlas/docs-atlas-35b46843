@@ -1,80 +1,246 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick Start"
+description: "Get System Student running locally in under 10 minutes — both the student app and the admin panel."
 ---
 
-## Get started in three steps
+## Prerequisites
 
-Get your documentation site running locally and make your first customization.
+Before you begin, make sure you have the following:
 
-### Step 1: Set up your local environment
+- **Node.js** 18 or later
+- **pnpm** (recommended) — or npm/yarn
+- A **Supabase** project (free tier works)
+- A **Groq** API key (or OpenAI key) for the Montero AI tutor
+- An email provider: **Resend** API key or SMTP credentials for Nodemailer
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/maikerleon/system-student.git
+    cd system-student
+    ```
 
-### Step 2: Deploy your changes
+    The repository contains two apps:
+    - `monty-app/` — student, teacher, and tutor-facing application
+    - `monty-panel/` — admin control panel
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Install dependencies">
+    Install dependencies for both apps. Run these from the repository root:
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    <CodeGroup>
+      ```bash pnpm
+      cd monty-app && pnpm install
+      cd ../monty-panel && pnpm install
+      ```
+      ```bash npm
+      cd monty-app && npm install
+      cd ../monty-panel && npm install
+      ```
+    </CodeGroup>
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Configure environment variables for monty-app">
+    Create a `.env` file in the `monty-app/` directory:
 
-### Step 3: Go live
+    ```bash monty-app/.env
+    # Supabase — public vars (accessible in browser)
+    PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+    PUBLIC_SUPABASE_PUBLIC_KEY=your-anon-key
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    # Supabase — private vars (server-side only)
+    SUPABASE_URL=postgresql://postgres:password@db.your-project.supabase.co:5432/postgres
+    SUPABASE_SERVICE_KEY=your-service-role-key
+    SUPABASE_JWT=your-supabase-jwt-secret
+
+    # JWT secret — used by both apps, must match
+    SECRET_KEY=your-strong-random-secret
+
+    # AI providers
+    GROQ_API_KEY=your-groq-api-key
+    OPENAI_API_KEY=your-openai-api-key
+
+    # YouTube Data API v3 (for video recommendations in Montero)
+    YOUTUBE_API=your-youtube-api-key
+
+    # Teacher ID verification service
+    SCRAPING_API_KEY=your-scraping-api-key
+
+    # Email sender address and Resend API key
+    EMAIL=noreply@yourdomain.com
+    RESEND_API_KEY=your-resend-api-key
+
+    # Public base URL (used in email links and QR codes)
+    URL_GENERAL=https://yourdomain.com/
+    ```
+
+    <Warning>
+      `SECRET_KEY` must be identical in both `monty-app/.env` and `monty-panel/.env`. Both apps verify JWT tokens signed with this secret.
+    </Warning>
+
+    <Note>
+      `SUPABASE_URL` is the PostgreSQL connection string (`postgresql://...`), used for direct database access. `PUBLIC_SUPABASE_URL` is the Supabase REST/realtime URL (`https://...supabase.co`).
+    </Note>
+  </Step>
+
+  <Step title="Configure environment variables for monty-panel">
+    Create a `.env` file in the `monty-panel/` directory:
+
+    ```bash monty-panel/.env
+    # Supabase — public vars
+    PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+    PUBLIC_SUPABASE_PUBLIC_KEY=your-anon-key
+
+    # Supabase — private vars (server-side only)
+    SUPABASE_URL=postgresql://postgres:password@db.your-project.supabase.co:5432/postgres
+    SUPABASE_SERVICE_KEY=your-service-role-key
+
+    # JWT secret — must match monty-app
+    SECRET_KEY=your-strong-random-secret
+
+    # Email sender address and Resend API key
+    EMAIL=noreply@yourdomain.com
+    RESEND_API_KEY=your-resend-api-key
+
+    # Public base URL
+    URL_GENERAL=https://yourdomain.com/
+    ```
+
+    <Note>
+      `SUPABASE_URL` in monty-panel is used by the `postgres` library for direct PostgreSQL access — required for backup generation (`generate-backup` endpoint). This is the same PostgreSQL connection string format as in monty-app.
+    </Note>
+  </Step>
+
+  <Step title="Set up the Supabase database">
+    System Student uses the following tables in your Supabase project. Create them via the Supabase SQL editor or migration files:
+
+    | Table | Purpose |
+    |-------|---------|
+    | `users` | Student accounts |
+    | `tutors` | Tutor accounts |
+    | `teachers` | Teacher accounts |
+    | `classes` | Class definitions |
+    | `admins` | Admin accounts |
+    | `chat_history` | Montero AI conversation records |
+    | `config` | System-wide configuration |
+    | `views` | Session/analytics tracking |
+    | `logs` | Audit log entries |
+
+    <Note>
+      Row Level Security (RLS) policies should be configured to match your deployment needs. The apps use the `SUPABASE_SERVICE_ROLE_KEY` for server-side operations, which bypasses RLS.
+    </Note>
+  </Step>
+
+  <Step title="Start the development servers">
+    Open two terminal windows and start each app:
+
+    **Terminal 1 — monty-app (student/teacher/tutor app):**
+
+    <CodeGroup>
+      ```bash pnpm
+      cd monty-app
+      pnpm dev
+      ```
+      ```bash npm
+      cd monty-app
+      npm run dev
+      ```
+    </CodeGroup>
+
+    The student app runs at **http://localhost:5173** by default.
+
+    **Terminal 2 — monty-panel (admin panel):**
+
+    <CodeGroup>
+      ```bash pnpm
+      cd monty-panel
+      pnpm dev
+      ```
+      ```bash npm
+      cd monty-panel
+      npm run dev
+      ```
+    </CodeGroup>
+
+    The admin panel runs at **http://localhost:5174** (or the next available port).
+  </Step>
+
+  <Step title="Create your first admin account">
+    Admin accounts are created directly in the Supabase `admins` table. Passwords must be hashed with bcrypt before inserting.
+
+    You can generate a bcrypt hash using Node.js:
+
+    ```javascript hash-password.js
+    import bcrypt from 'bcrypt';
+    const hash = await bcrypt.hash('your-password', 10);
+    console.log(hash); // Insert this into the admins table
+    ```
+
+    Then insert the record in Supabase SQL editor:
+
+    ```sql
+    INSERT INTO admins (name, last_name, email, password)
+    VALUES ('Admin', 'Name', 'admin@example.com', '$2b$10$...');
+    ```
+  </Step>
+
+  <Step title="Access the platform">
+    With both servers running:
+
+    | URL | Application | Access with |
+    |-----|-------------|-------------|
+    | http://localhost:5173 | Student/Teacher/Tutor app | Student, teacher, or tutor account |
+    | http://localhost:5174 | Admin panel | Admin account |
+
+    After login, the auth hook (`hooks.server.ts`) reads the `u_token` cookie, verifies it with `SECRET_KEY`, and redirects users to their role-specific dashboard:
+    - `/app/alumno` — students
+    - `/app/maestro` — teachers
+    - `/app/tutor` — tutors
+  </Step>
+</Steps>
+
+## Building for production
+
+<CodeGroup>
+  ```bash pnpm
+  # Build monty-app
+  cd monty-app && pnpm build
+
+  # Build monty-panel
+  cd monty-panel && pnpm build
+  ```
+  ```bash npm
+  # Build monty-app
+  cd monty-app && npm run build
+
+  # Build monty-panel
+  cd monty-panel && npm run build
+  ```
+</CodeGroup>
+
+Start the production server for monty-app (which includes `start` in its scripts):
+
+```bash
+cd monty-app && node build
+```
+
+<Tip>
+  Use `pnpm preview` in either app to preview the production build locally before deploying.
+</Tip>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Architecture" icon="sitemap" href="/architecture">
+    Understand how the two apps share data and how authentication works
+  </Card>
+  <Card title="User Roles" icon="users" href="/roles/students">
+    Learn about the four roles: student, teacher, tutor, and admin
+  </Card>
+  <Card title="Admin Panel" icon="shield" href="/admin/dashboard">
+    Configure the system, manage users, and set up promotions
+  </Card>
+  <Card title="Montero AI" icon="brain" href="/student/montero">
+    Explore the AI tutor and how it serves students
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

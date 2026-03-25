@@ -1,0 +1,170 @@
+---
+title: Activities
+description: Creating, editing, and managing activities in System Student — including the AI content generation tool.
+---
+
+Activities are tasks assigned to all approved students in a class. Each activity has a type, a time window, a maximum score, and a set of questions. Students submit responses, and you grade them. Activities are managed at `/app/maestro/clases/{class_id}/actividades`.
+
+## Activity states
+
+The activities page sorts tasks into three buckets:
+
+| State | Meaning |
+|---|---|
+| **Pendientes** | Due date has passed; submissions are waiting to be graded |
+| **En Curso** | Currently open; students can still submit within the period |
+| **Finalizadas** | Closed and fully graded |
+
+You can switch between states using the filter buttons. A search bar lets you filter by title or description within the active state.
+
+## Creating an activity
+
+<Steps>
+  <Step title="Open the activity form">
+    Click the **+** button in the activities header. A right-side drawer opens with a blank form.
+  </Step>
+  <Step title="Fill in the activity details">
+    | Field | Required | Notes |
+    |---|---|---|
+    | Title | Yes | Displayed to students on their class page |
+    | Description | Yes | Full text shown on the activity card |
+    | Type | Yes | `simple` (multiple choice) or `development` (open-ended) |
+    | Start date | Yes | Activity becomes visible to students on this date |
+    | Due date | Yes | Deadline for student submissions |
+    | Max qualification | Yes | Maximum numeric score for this activity |
+    | Questions | Yes | Defined inline in the form; at least one required |
+  </Step>
+  <Step title="Add questions">
+    For **simple** type, each question has a prompt, a set of options, and one correct answer marked. For **development** type, each question is an open prompt that students answer in free text.
+  </Step>
+  <Step title="Save the activity">
+    Submit the form. A `POST` is sent to `/api/teacher/create-update-activities`:
+
+    ```http
+    POST /api/teacher/create-update-activities
+    Content-Type: multipart/form-data
+
+    id_class=<class_id>
+    title=Introduction to Fractions
+    description=Practice simplifying fractions.
+    type_task=simple
+    start_at=2026-03-25T00:00:00
+    finish_at=2026-04-01T00:00:00
+    max_qualification=10
+    task=[{"id":"...","question":"What is 1/2 simplified?","options":[...]}]
+    ```
+
+    On success, the server inserts the activity into the `tasks` table and sends a push and email notification to all approved students in the class.
+  </Step>
+</Steps>
+
+<Note>
+  If the start date is in the past when you create or edit an activity, the `start_at`, `max_qualification`, `task`, and `type` fields are excluded from the update payload — only `title`, `description`, `finish_at`, `deleted`, and `students` are updated.
+</Note>
+
+## Editing an activity
+
+Editing is only allowed for activities that are **En Curso** (the start date has not yet passed). Click the pencil icon on the activity card. The same form drawer opens pre-populated. Saving sends the same endpoint with the existing `id` field set.
+
+For activities in **Pendientes** or **Finalizadas** state, the drawer opens in read-only mode (`FormTaskReadOnly`) — you can review details but not change them.
+
+## Cloning an activity
+
+Click the copy icon on any activity card to duplicate it. The cloned activity gets:
+- The same title with " (copia)" appended
+- Fresh UUIDs for all questions and options
+- `id: null` so it is treated as a new insert
+
+The clone form opens immediately so you can adjust details before saving.
+
+## Deleting an activity
+
+<Warning>
+  Activities can only be deleted before their start date. Once `start_at` is in the past, the delete button is hidden and the API will reject the request.
+</Warning>
+
+```http
+POST /api/teacher/delete-activity
+Content-Type: multipart/form-data
+
+id_task=<task_id>
+```
+
+The server first checks that `start_at` is in the future; if not, it returns an error. Otherwise it soft-deletes the task record.
+
+## Viewing student submissions
+
+Click **Evaluaciones** on any activity card to go to `/app/maestro/clases/{class_id}/actividades/{task_id}`. This page shows:
+
+- A summary card with title, description, date range, and max score
+- A data table listing every student submission with delivery date and current grade
+- A sidebar panel with aggregate stats: assigned, submitted, not submitted, min/max score, graded, not graded
+
+See [Grading](/teacher/grading) for how to enter scores from this view.
+
+## AI content generation tool
+
+The teacher-only endpoint `POST /api/teacher/tool-generate` uses a large language model (via the Groq API, model `openai/gpt-oss-120b`) to draft activity content. You can invoke it from the activity form.
+
+### Available tools
+
+<CardGroup cols={2}>
+  <Card title="refrescar-conocimiento" icon="refresh-cw">
+    Generates a topic summary with key concepts, common errors, a checklist, and three worked examples with mini-exercises. No age parameter required.
+  </Card>
+  <Card title="creacion-ejemplos" icon="list">
+    Produces five classroom-ready examples adapted to the specified student age. Each example has a context description and step-by-step instructions for the teacher.
+  </Card>
+  <Card title="creacion-examenes" icon="file-text">
+    Builds a full exam with MCQ and/or open-ended questions. You control the question count (4–30), type (`single`, `development`, or `both`), and age level.
+  </Card>
+  <Card title="preguntas-repaso" icon="help-circle">
+    Generates 10 Socratic review questions with hints and model answers, adapted to the student age.
+  </Card>
+  <Card title="contextos-mundo-real" icon="globe">
+    Produces a real-world context for the topic: an overview, a named concrete example (e.g., ChatGPT, Tesla Autopilot), and a step-by-step explanation of how it works.
+  </Card>
+</CardGroup>
+
+### Request format
+
+The endpoint accepts JSON (not form data):
+
+```json
+POST /api/teacher/tool-generate
+Content-Type: application/json
+
+{
+  "tool": "creacion-examenes",
+  "topic": "Fracciones",
+  "age": 12,
+  "notes": "Enfocarse en simplificación y equivalencias.",
+  "exam": {
+    "questions_count": 10,
+    "question_type": "both"
+  }
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `tool` | string | One of the five allowed tool names |
+| `topic` | string | Max 280 characters |
+| `age` | number | Clamped to 3–99; not used for `refrescar-conocimiento` |
+| `notes` | string | Optional context; max 900 characters |
+| `exam.questions_count` | number | 4–30; only for `creacion-examenes` |
+| `exam.question_type` | string | `single`, `development`, or `both`; only for `creacion-examenes` |
+
+The endpoint returns a JSON object matching the schema for the requested tool. If the model returns invalid JSON on the first attempt, the endpoint retries once before returning an error.
+
+<Note>
+  The `tool-generate` endpoint is restricted to users with `role === 'teacher'`. Requests from other roles receive a 401 response.
+</Note>
+
+## API reference
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/teacher/create-update-activities` | POST | Create or update an activity |
+| `/api/teacher/delete-activity` | POST | Soft-delete an activity (only before start date) |
+| `/api/teacher/tool-generate` | POST | AI-assisted activity content generation |

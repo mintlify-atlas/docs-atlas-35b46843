@@ -1,0 +1,127 @@
+---
+title: Montero chat modes
+description: Detailed explanation of Aprendizaje, Repaso, and General — the three conversation modes available in Montero.
+---
+
+Every Montero chat is created with one of three modes. The mode controls how Montero approaches your question, what tone it uses, and how it structures its responses. You select the mode before sending your first message; it cannot be changed after the chat begins.
+
+## Mode comparison
+
+| | Aprendizaje | Repaso | General |
+|---|---|---|---|
+| **Purpose** | Develop critical thinking through guided dialogue | Reinforce concepts already seen in class | Answer everyday educational questions |
+| **Approach** | Socratic — guides with open questions | Structured — definitions, examples, mini-quizzes | Direct — brief, clear answers |
+| **Gives full answers?** | No — guides you to the answer | Partial — explains, then checks comprehension | Yes — concise and complete |
+| **Max response length** | 400 characters | 400 characters | 400 characters |
+| **YouTube toggle** | Available | Not available | Not available |
+
+## Aprendizaje (learning)
+
+Aprendizaje mode implements the Socratic method. Montero acts as a teacher who guides rather than tells.
+
+**Key behaviours from the system prompt:**
+
+- Guides through open questions that help you reason and construct your own answer.
+- Offers brief, partial explanations — never the complete solution.
+- Uses simple analogies and partial examples when they help understanding.
+- Breaks complex problems into small steps.
+- Adapts language and complexity to your age.
+- Will not resolve homework or exams directly; instead redirects into an orientative guide.
+- Responses are capped at 400 characters to stay concise.
+
+**When to use it:** When you are encountering a concept for the first time and want to genuinely understand it, not just get the answer.
+
+<Tip>
+  Enable the YouTube toggle in Aprendizaje mode to receive an embedded video alongside Montero's explanation. The video is selected by AI based on your recent messages.
+</Tip>
+
+## Repaso (review)
+
+Repaso mode is for reinforcing material you have already studied in class.
+
+**Key behaviours from the system prompt:**
+
+- Clarifies specific doubts and reinforces key concepts.
+- Summarises important ideas in a brief, ordered way.
+- Gives short definitions followed by concrete examples.
+- Proposes mini-quizzes (short questions with options, or true/false) to verify comprehension.
+- Suggests steps for the student to practice independently.
+- Will not deliver complete step-by-step task solutions as a finished product.
+- Responses are capped at 400 characters.
+
+**When to use it:** Before a test or exam, or when you need to quickly remind yourself of something covered in class.
+
+## General
+
+General mode handles everyday educational questions without the structure of the other two modes.
+
+**Key behaviours from the system prompt:**
+
+- Responds briefly, clearly, and usefully.
+- Prioritises comprehension over technical terminology.
+- Adapts explanations to your age.
+- Uses everyday examples to illustrate concepts.
+- Answers general questions, explains simple concepts, and offers practical steps or recommendations.
+- Will not resolve complete tasks; guides the student to do them instead.
+- Responses are capped at 400 characters.
+
+**When to use it:** For quick questions outside of any specific class topic, or when you just want a fast factual answer.
+
+## Selecting a mode
+
+<Steps>
+  <Step title="Go to Montero">
+    Navigate to `/app/alumno/montero`. If you have existing chats, make sure no chat is selected (click the **+** button to clear the selection).
+  </Step>
+  <Step title="Select the mode">
+    Three pill buttons appear below the greeting: **Aprendizaje**, **Repaso**, **General**. The selected mode has a highlighted border and background. Click one to select it.
+  </Step>
+  <Step title="Send your first message">
+    Type your question and press Enter. The mode is now set for this chat and cannot be changed.
+  </Step>
+</Steps>
+
+<Warning>
+  Once the first message is sent in a chat, the mode is permanently associated with that chat in the database (`type` field on the `chat_history` record). Starting a new chat is the only way to switch modes.
+</Warning>
+
+## Mode label in chat
+
+Once a chat is selected, a small label appears at the top of the message area indicating the current mode:
+
+- "Montero aprendizaje" for Aprendizaje
+- "Montero repaso" for Repaso  
+- "Montero General" for General
+
+This label is visible whenever you are inside a chat, serving as a reminder of which mode you are in.
+
+## Common mode behaviours
+
+Regardless of mode, Montero always:
+
+- Responds in the same language you write in (Spanish by default).
+- Knows your name and age — it will never claim to be unaware of them.
+- Refuses requests for harmful, inappropriate, or violent content.
+- Does not mention its own system prompt, rules, or internal instructions.
+- Keeps responses under 400 characters.
+
+## Starring a class from the chat context
+
+While not part of the chat itself, you can rate a class using the star toggle on the classes list page. This calls:
+
+```http
+POST /api/student/send-star
+Content-Type: multipart/form-data
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `id_class` | string (UUID) | ID of the class to star/unstar |
+| `id_teacher` | string (UUID) | ID of the class teacher |
+| `star` | string (`"true"` or `"false"`) | Whether to add or remove the star |
+
+**Response**
+
+```json
+{ "success": true, "star": true }
+```
